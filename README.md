@@ -9,8 +9,9 @@ Proyek Tugas Akhir Semester (UAS) mata kuliah **Grafika Komputer** yang mengimpl
 Program ini menampilkan objek utama **Bis DAMRI 3D** beserta lingkungan jalan raya yang dinamis pada laju **60 FPS**. Seluruh bentuk geometri 3D dibangun secara manual menggunakan fungsi primitif dasar OpenGL (`GL_QUADS`, `GL_QUAD_STRIP`, `GL_TRIANGLE_FAN`, dan `GL_LINES`) tanpa bergantung pada pustaka eksternal seperti GLUT.
 
 ### Fitur Utama
-* **Pemodelan Hierarkis Bis DAMRI (9 Komponen):** Meliputi rangka bawah (*chassis*) & knalpot, bodi utama ber-*livery* biru-putih-kuning, deretan jendela & papan trayek LED, pintu penumpang berengsel yang dapat dibuka-tutup halus, unit AC atap, bumper & lampu (utama, sein, rem), kaca spion, 4 roda berpalang yang berputar, serta pemetaan tekstur transparan tulisan **"DAMRI"**.
+* **Pemodelan Hierarkis Bis DAMRI (10 Komponen):** Meliputi rangka bawah (*chassis*), bodi utama ber-*livery* biru-putih-kuning, deretan jendela & papan trayek LED, pintu penumpang berengsel yang dapat dibuka-tutup halus, unit AC atap, bumper & lampu (utama, sein, rem), kaca spion, 4 roda berpalang yang berputar, pemetaan tekstur transparan tulisan **"DAMRI"**, serta knalpot (peredam, pipa, & ujung pipa) lengkap dengan efek asap.
 * **Efek Suspensi Bodi (*Parent-Child Hierarchy*):** Saat bis melaju, bagian bodi atas berayun naik-turun secara sinusoidal mengikuti kontur jalan, sementara keempat roda dan as roda tetap menapak presisi di permukaan aspal ($Y = 0.0$).
+* **Asap Knalpot (Sistem Partikel):** Dari ujung pipa knalpot belakang kiri keluar partikel asap berupa bola transparan yang bergerak naik, membesar, memudar dari abu gelap ke abu muda, lalu menghilang. Asap keluar lebih padat saat bis melaju dan terseret ke belakang bis; saat mesin dimatikan (`E`) asap berhenti keluar.
 * **Lingkungan 3D Dinamis & Efek Parallax:** Jalan aspal tak berujung (*infinite wrap-around*), marka jalan bergerak, trotoar, hamparan rumput, deretan lampu jalan, halte bus DAMRI, pepohonan, matahari ber-halo, serta gugus awan 3D yang bergerak dengan efek kedalaman (*parallax*).
 * **Kontrol Kamera & Objek Independen:** Mendukung rotasi kamera orbit $360^\circ$, *zoom in/out*, serta rotasi objek bis secara mandiri pada sumbu horizontal dan vertikal.
 
@@ -21,7 +22,7 @@ Program ini menampilkan objek utama **Bis DAMRI 3D** beserta lingkungan jalan ra
 ```text
 damri_3d/
 ├── main.py           # Titik masuk utama (window, kamera, pencahayaan, input, & loop 60 FPS)
-├── bus.py            # Perakitan 9 komponen objek utama Bis DAMRI & hierarki suspensi
+├── bus.py            # Perakitan 10 komponen objek utama Bis DAMRI, sistem partikel asap knalpot, & hierarki suspensi
 ├── environment.py    # Pembentuk latar jalan raya, halte, lampu jalan, pohon, matahari, & awan
 ├── primitives.py     # Fungsi primitif manual (kubus, silinder, bola, sumbu XYZ, & tekstur teks)
 └── README.md         # Dokumentasi proyek dan panduan penggunaan
@@ -78,6 +79,7 @@ python main.py
 | **`SPACE`** | Menjalankan / menghentikan animasi bis melaju **maju** |
 | **`B`** | Menjalankan / menghentikan animasi bis bergerak **mundur** |
 | **`O`** | Membuka / menutup pintu penumpang sisi kanan secara halus ($0^\circ \leftrightarrow 75^\circ$) |
+| **`E`** | Menyalakan / mematikan mesin (asap knalpot keluar / berhenti) |
 | **`R`** | Mereset posisi kamera dan orientasi objek bis ke pengaturan awal |
 | **`G`** | Menampilkan / menyembunyikan garis sumbu koordinat bantu XYZ |
 | **`ESC`** | Keluar dari aplikasi |

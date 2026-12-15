@@ -5,7 +5,7 @@ from OpenGL.GL import *
 from OpenGL.GLU import *
 from primitives import draw_axes, create_text_texture
 from environment import draw_environment
-from bus import draw_bus
+from bus import draw_bus, update_exhaust_smoke
 
 WIDTH, HEIGHT = 1000, 700
 
@@ -56,6 +56,9 @@ def main():
     door_angle = 0.0
     show_axes = False
 
+    engine_on = True
+    smoke_particles = []
+
     print("=== KONTROL SIMULASI BIS DAMRI 3D ===")
     print("[Panah] : Putar Kamera Keliling Objek")
     print("[W/A/S/D] : Putar Objek Bis (Sumbu X & Y)")
@@ -63,6 +66,7 @@ def main():
     print("[SPACE] : Maju / Stop Bis Maju")
     print("[  B  ] : Mundur / Stop Bis Mundur")
     print("[  O  ] : Buka / Tutup Pintu Penumpang")
+    print("[  E  ] : Nyalakan / Matikan Mesin (Asap Knalpot)")
     print("[  R  ] : Reset Posisi Kamera")
     print("[  G  ] : Tampilkan / Sembunyikan Sumbu XYZ")
     print("[ ESC ] : Keluar Program")
@@ -83,6 +87,8 @@ def main():
                     drive_dir = 0 if drive_dir == -1 else -1
                 elif event.key == pygame.K_o:
                     door_open = not door_open
+                elif event.key == pygame.K_e:
+                    engine_on = not engine_on
                 elif event.key == pygame.K_r:
                     cam_angle_x = 20.0
                     cam_angle_y = -35.0
@@ -132,6 +138,9 @@ def main():
         elif door_angle > target_door:
             door_angle = max(target_door, door_angle - 3.0)
 
+        # Update partikel asap knalpot (emisi, gerak naik, & umur partikel)
+        update_exhaust_smoke(smoke_particles, drive_dir, engine_on)
+
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
         glLoadIdentity()
 
@@ -146,7 +155,7 @@ def main():
         glPushMatrix()
         glRotatef(bus_rot_y, 0.0, 1.0, 0.0)
         glRotatef(bus_rot_x, 0.0, 0.0, 1.0)
-        draw_bus(wheel_angle, door_angle, logo_tex, suspension_y)
+        draw_bus(wheel_angle, door_angle, logo_tex, suspension_y, smoke_particles)
         glPopMatrix()
 
         pygame.display.flip()

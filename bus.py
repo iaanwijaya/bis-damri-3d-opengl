@@ -1,5 +1,10 @@
+import random
 from OpenGL.GL import *
-from primitives import draw_cube, draw_cylinder, draw_textured_quad
+from primitives import draw_cube, draw_cylinder, draw_sphere, draw_textured_quad
+
+# Titik ujung pipa knalpot (koordinat lokal bis) sebagai lokasi keluarnya asap
+EXHAUST_TIP = (-3.24, 0.40, -0.70)
+SMOKE_MAX = 80
 
 def draw_chassis():
     # Rangka bawah / kolong bis
@@ -18,13 +23,98 @@ def draw_chassis():
     draw_cube()
     glPopMatrix()
 
-    # Pipa knalpot di bagian belakang kiri bawah
+def draw_exhaust():
+    # Peredam suara (muffler) di bawah rangka, bagian belakang kiri
+    glPushMatrix()
+    glColor3f(0.30, 0.31, 0.34)
+    glTranslatef(-2.45, 0.40, -0.70)
+    glRotatef(90.0, 0.0, 1.0, 0.0)
+    draw_cylinder(radius=0.12, length=0.60, slices=20)
+    glPopMatrix()
+
+    # Pipa knalpot memanjang ke belakang (menembus bawah bumper belakang)
     glPushMatrix()
     glColor3f(0.45, 0.45, 0.48)
-    glTranslatef(-2.75, 0.40, -0.70)
+    glTranslatef(-2.85, 0.40, -0.70)
     glRotatef(90.0, 0.0, 1.0, 0.0)
     draw_cylinder(radius=0.06, length=0.75, slices=16)
     glPopMatrix()
+
+    # Cincin ujung pipa (silver) dan lubang keluaran gelap
+    glPushMatrix()
+    glColor3f(0.80, 0.81, 0.85)
+    glTranslatef(-3.20, 0.40, -0.70)
+    glRotatef(90.0, 0.0, 1.0, 0.0)
+    draw_cylinder(radius=0.075, length=0.05, slices=16)
+    glPopMatrix()
+
+    glPushMatrix()
+    glColor3f(0.04, 0.04, 0.05)
+    glTranslatef(-3.226, 0.40, -0.70)
+    glRotatef(90.0, 0.0, 1.0, 0.0)
+    draw_cylinder(radius=0.045, length=0.01, slices=16)
+    glPopMatrix()
+
+    # Penggantung pipa ke rangka
+    glPushMatrix()
+    glColor3f(0.14, 0.14, 0.16)
+    glTranslatef(-2.65, 0.45, -0.70)
+    glScalef(0.06, 0.14, 0.14)
+    draw_cube()
+    glPopMatrix()
+
+def update_exhaust_smoke(particles, drive_dir=0, engine_on=True):
+    """Memperbarui sistem partikel asap: emisi baru, gerak naik, dan umur partikel."""
+    # Emisi: lebih padat saat bis melaju (mesin digas), jarang saat idle
+    if engine_on and len(particles) < SMOKE_MAX:
+        rate = 0.55 if drive_dir != 0 else 0.20
+        if random.random() < rate:
+            particles.append({
+                "pos": list(EXHAUST_TIP),
+                "vel": [random.uniform(-0.034, -0.026),
+                        random.uniform(0.006, 0.010),
+                        random.uniform(-0.004, 0.004)],
+                "age": 0,
+                "life": random.randint(60, 90),
+            })
+
+    # Asap terseret udara di belakang bis (0.6 x kecepatan jalan)
+    drift = -0.15 * 0.6 * drive_dir
+
+    for p in particles:
+        p["vel"][0] *= 0.96                              # hambatan udara
+        p["vel"][1] += 0.00020                           # daya apung asap panas
+        p["vel"][2] += random.uniform(-0.0004, 0.0004)   # turbulensi samping
+        p["pos"][0] += p["vel"][0] + drift
+        p["pos"][1] += p["vel"][1]
+        p["pos"][2] += p["vel"][2]
+        p["age"] += 1
+
+    particles[:] = [p for p in particles if p["age"] < p["life"]]
+
+def draw_exhaust_smoke(particles):
+    """Menggambar asap knalpot sebagai bola transparan yang membesar dan memudar."""
+    if not particles:
+        return
+
+    glDisable(GL_LIGHTING)
+    glDepthMask(GL_FALSE)   # asap tidak menulis depth agar tidak saling menutup
+
+    for p in particles:
+        t = p["age"] / p["life"]            # 0.0 (baru keluar) -> 1.0 (hilang)
+        radius = 0.07 + 0.40 * t            # asap memuai membesar
+        gray = 0.20 + 0.52 * t              # abu gelap -> abu muda
+        alpha = 0.60 * (1.0 - t)            # memudar menuju transparan
+
+        glColor4f(gray, gray, gray + 0.02, alpha)
+        glPushMatrix()
+        glTranslatef(p["pos"][0], p["pos"][1], p["pos"][2])
+        draw_sphere(radius=radius, slices=10, stacks=8)
+        glPopMatrix()
+
+    glDepthMask(GL_TRUE)
+    glColor4f(1.0, 1.0, 1.0, 1.0)
+    glEnable(GL_LIGHTING)
 
 def draw_body_and_livery():
     # Badan utama bis DAMRI (biru) -> X:[-3..3], Y:[0.52..2.44], Z:[-1.1..1.1]
@@ -364,7 +454,7 @@ def draw_damri_logos(logo_tex):
     draw_textured_quad(logo_tex, 0.95, 0.22)
     glPopMatrix()
 
-def draw_bus(wheel_angle=0.0, door_angle=0.0, logo_tex=None, suspension_y=0.0):
+def draw_bus(wheel_angle=0.0, door_angle=0.0, logo_tex=None, suspension_y=0.0, smoke_particles=None):
     # 1. KELOMPOK BAWAH: As roda & 4 roda (tetap menapak di aspal Y = 0.0)
     glColor3f(0.22, 0.22, 0.25)
     for x_axle in [1.45, -1.75]:
@@ -390,6 +480,7 @@ def draw_bus(wheel_angle=0.0, door_angle=0.0, logo_tex=None, suspension_y=0.0):
     glTranslatef(0.0, suspension_y, 0.0)
 
     draw_chassis()
+    draw_exhaust()
     draw_body_and_livery()
     draw_windows()
     draw_door(door_angle)
@@ -399,3 +490,7 @@ def draw_bus(wheel_angle=0.0, door_angle=0.0, logo_tex=None, suspension_y=0.0):
     draw_damri_logos(logo_tex)
 
     glPopMatrix()
+
+    # 3. ASAP KNALPOT: partikel transparan digambar paling akhir (di luar ayunan suspensi)
+    if smoke_particles:
+        draw_exhaust_smoke(smoke_particles)
