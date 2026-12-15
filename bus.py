@@ -15,14 +15,6 @@ def draw_chassis():
     draw_cube()
     glPopMatrix()
 
-    # Rangka bawah / kolong bis
-    glPushMatrix()
-    glColor3f(0.14, 0.14, 0.16)
-    glTranslatef(0.0, 0.46, 0.0)
-    glScalef(5.8, 0.14, 1.95)
-    draw_cube()
-    glPopMatrix()
-
 def draw_exhaust():
     # Peredam suara (muffler) di bawah rangka, bagian belakang kiri
     glPushMatrix()
