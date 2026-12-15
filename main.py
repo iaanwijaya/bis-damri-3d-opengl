@@ -45,7 +45,7 @@ def main():
     cam_angle_y = -35.0
     cam_zoom = -12.0
 
-    bus_rot_x = 0.0
+    bus_rot_z = 0.0
     bus_rot_y = 0.0
 
     drive_dir = 0
@@ -93,7 +93,7 @@ def main():
                     cam_angle_x = 20.0
                     cam_angle_y = -35.0
                     cam_zoom = -12.0
-                    bus_rot_x = 0.0
+                    bus_rot_z = 0.0
                     bus_rot_y = 0.0
                 elif event.key == pygame.K_g:
                     show_axes = not show_axes
@@ -119,9 +119,9 @@ def main():
         if keys[pygame.K_d]:
             bus_rot_y -= 1.5
         if keys[pygame.K_w]:
-            bus_rot_x = min(30.0, bus_rot_x + 1.5)
+            bus_rot_z = min(30.0, bus_rot_z + 1.5)
         if keys[pygame.K_s]:
-            bus_rot_x = max(-30.0, bus_rot_x - 1.5)
+            bus_rot_z = max(-30.0, bus_rot_z - 1.5)
 
         # Update animasi jalan, roda, & suspensi
         if drive_dir:
@@ -154,7 +154,7 @@ def main():
         draw_environment(road_offset)
         glPushMatrix()
         glRotatef(bus_rot_y, 0.0, 1.0, 0.0)
-        glRotatef(bus_rot_x, 0.0, 0.0, 1.0)
+        glRotatef(bus_rot_z, 0.0, 0.0, 1.0)
         draw_bus(wheel_angle, door_angle, logo_tex, suspension_y, smoke_particles)
         glPopMatrix()
 
